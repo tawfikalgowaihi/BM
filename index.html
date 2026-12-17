@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050b1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مكتب بن منيف" />
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/G4cgZ6YK/1797489072149.png" />
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/G4cgZ6YK/1797489072149.png" />
+  <title>مكتب بن منيف للنقل الداخلي والخارجي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #030712;
+      --bg-space: #071029;
+      --neon-cyan: #00e5ff;
+      --neon-blue: #2563eb;
+      --gold-1: #fff1a8;
+      --gold-2: #f5b921;
+      --gold-3: #b4690e;
+      --red-accent: #e11d48;
+      --glass: rgba(10, 20, 48, 0.72);
+      --border: rgba(0, 229, 255, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at top, #0d1d45 0%, var(--bg-space) 45%, var(--bg-deep) 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* خلفية النجوم المتحركة */
+    #starsCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* شاشة الترحيب الأولى (Welcome Gate) */
+    #welcomeGate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #0e1e47 0%, #04091a 65%, #02040a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s;
+    }
+    #welcomeGate.hide {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .orbit-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      perspective: 900px;
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--neon-cyan);
+      border-bottom-color: var(--gold-2);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.35);
+      animation: spin3d 6s linear infinite;
+    }
+    .orbit-ring.ring2 {
+      inset: -14px;
+      border-left-color: var(--red-accent);
+      border-right-color: var(--gold-1);
+      animation: spin3dRev 9s linear infinite;
+      opacity: 0.75;
+    }
+    .gate-logo {
+      width: 155px;
+      height: 155px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 6px;
+      box-shadow: 0 0 35px rgba(0, 229, 255, 0.5), 0 0 60px rgba(245, 185, 33, 0.3);
+      animation: floatLogo 3.5s ease-in-out infinite;
+    }
+
+    @keyframes spin3d {
+      from { transform: rotateX(55deg) rotateZ(0deg); }
+      to { transform: rotateX(55deg) rotateZ(360deg); }
+    }
+    @keyframes spin3dRev {
+      from { transform: rotateY(55deg) rotateZ(360deg); }
+      to { transform: rotateY(55deg) rotateZ(0deg); }
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .gate-title {
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff, var(--gold-1), var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .gate-sub {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin-bottom: 28px;
+      line-height: 1.8;
+    }
+    .enter-btn {
+      position: relative;
+      padding: 15px 42px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #04101f;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2), #e89b0c);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(245, 185, 33, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .enter-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 40px rgba(245, 185, 33, 0.85);
+    }
+
+    /* المحتوى الرئيسي */
+    .wrapper { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 18px 16px 100px; }
+
+    /* الهيدر */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 12px 18px;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #fff; padding: 3px;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; color: #fff; }
+    .brand span { font-size: 0.82rem; color: var(--gold-1); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge-24 {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* زر تثبيت التطبيق داخل الهيدر */
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #00e5ff, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: pulseInstall 2.2s infinite;
+    }
+    .install-btn:hover { transform: scale(1.05); box-shadow: 0 0 26px rgba(0, 229, 255, 0.8); }
+    @keyframes pulseInstall {
+      0%, 100% { box-shadow: 0 0 12px rgba(0, 229, 255, 0.4); }
+      50% { box-shadow: 0 0 26px rgba(0, 229, 255, 0.9); }
+    }
+
+    /* القسم الرئيسي Hero */
+    .hero {
+      text-align: center;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 26px;
+      padding: 36px 20px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero h2 {
+      font-size: clamp(1.7rem, 4.2vw, 2.7rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, var(--gold-1), #fff, var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: #cbd5e1; font-size: 1.05rem; max-width: 720px; margin: 0 auto 24px; line-height: 1.85; }
+    .hero-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      text-decoration: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: #031122;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      box-shadow: 0 0 20px rgba(245, 185, 33, 0.45);
+      transition: transform 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-outline {
+      text-decoration: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      background: rgba(0, 229, 255, 0.08);
+    }
+
+    /* طريق الباص والسيارة المتحرك */
+    .road-stage {
+      position: relative;
+      height: 190px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(7, 17, 45, 0.85) 0%, rgba(3, 8, 22, 0.96) 100%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 30px;
+      box-shadow: inset 0 -20px 40px rgba(0, 229, 255, 0.08);
+    }
+    .road-line {
+      position: absolute;
+      bottom: 34px;
+      left: 0;
+      width: 200%;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, var(--neon-cyan) 0 42px, transparent 42px 84px);
+      opacity: 0.7;
+      animation: moveRoad 2.2s linear infinite;
+    }
+    .road-floor {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 36px;
+      background: linear-gradient(180deg, #0b1633, #030712);
+      border-top: 2px solid rgba(0, 229, 255, 0.4);
+    }
+    @keyframes moveRoad {
+      from { transform: translateX(0); }
+      to { transform: translateX(-84px); }
+    }
+    .vehicle {
+      position: absolute;
+      bottom: 34px;
+      will-change: transform;
+    }
+    .bus-anim {
+      width: 210px;
+      left: -230px;
+      animation: driveBus 9.5s linear infinite;
+    }
+    .car-anim {
+      width: 150px;
+      left: -180px;
+      bottom: 30px;
+      animation: driveCar 6.2s linear infinite 2.5s;
+    }
+    @keyframes driveBus {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 350px)); }
+    }
+    @keyframes driveCar {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 300px)); }
+    }
+      /* بطاقات الخدمات */
+    .section-title {
+      text-align: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 20px;
+      color: var(--gold-1);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold-2);
+      box-shadow: 0 12px 30px rgba(245, 185, 33, 0.2);
+    }
+    .card .icon { font-size: 2.3rem; margin-bottom: 10px; display: block; }
+    .card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 0.92rem; color: #cbd5e1; line-height: 1.7; }
+
+    /* قسم التواصل والعنوان */
+    .contact-box {
+      background: var(--glass);
+      border: 1px solid rgba(245, 185, 33, 0.4);
+      border-radius: 24px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .phones { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin: 18px 0; }
+    .phone-card {
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--neon-cyan);
+      padding: 12px 24px;
+      border-radius: 16px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      direction: ltr;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .phone-card:hover { background: rgba(0, 229, 255, 0.16); transform: scale(1.04); }
+    .address-text { color: #e2e8f0; font-size: 1rem; line-height: 1.85; margin-top: 8px; }
+
+    footer { text-align: center; color: #94a3b8; font-size: 0.9rem; padding-top: 10px; }
+
+    /* أيقونة الواتساب العائمة بالتاج الذهبي المتوهج */
+    .wa-crown-float {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+    .crown-svg {
+      width: 34px;
+      margin-bottom: -6px;
+      filter: drop-shadow(0 0 10px rgba(245, 185, 33, 0.95));
+      animation: bounceCrown 2s ease-in-out infinite;
+      z-index: 2;
+    }
+    .wa-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2), var(--gold-3));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(245, 185, 33, 0.8), 0 0 45px rgba(0, 229, 255, 0.3);
+      border: 2px solid #fff5c2;
+      animation: glowWa 2.2s infinite;
+    }
+    .wa-circle svg { width: 34px; height: 34px; fill: #062814; }
+    @keyframes glowWa {
+      0%, 100% { box-shadow: 0 0 20px rgba(245, 185, 33, 0.7); }
+      50% { box-shadow: 0 0 40px rgba(255, 224, 102, 1), 0 0 60px rgba(245, 185, 33, 0.7); }
+    }
+    @keyframes bounceCrown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* قائمة اختيار رقم الواتساب */
+    .wa-menu {
+      position: fixed;
+      bottom: 112px;
+      left: 22px;
+      z-index: 999;
+      background: #081229;
+      border: 1px solid var(--gold-2);
+      border-radius: 18px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+    .wa-menu.open { display: flex; }
+    .wa-menu a {
+      text-decoration: none;
+      color: #fff;
+      background: rgba(245, 185, 33, 0.14);
+      border: 1px solid rgba(245, 185, 33, 0.4);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      direction: ltr;
+      text-align: center;
+    }
+
+    /* أيقونة تثبيت التطبيق العائمة في اليمين */
+    .install-float {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      z-index: 999;
+      background: linear-gradient(135deg, #00e5ff, #2563eb);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 999px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.55);
+      transition: transform 0.2s;
+    }
+    .install-float:hover { transform: scale(1.05); }
+
+    /* نافذة تعليمات التثبيت للآيفون */
+    .ios-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(2, 6, 20, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .ios-modal.open { display: flex; }
+    .ios-card {
+      background: #0b1633;
+      border: 1px solid var(--neon-cyan);
+      border-radius: 22px;
+      max-width: 360px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.25);
+    }
+    .ios-card h3 { color: var(--gold-1); margin-bottom: 10px; }
+    .ios-card p { color: #e2e8f0; font-size: 0.95rem; line-height: 1.8; margin-bottom: 18px; }
+    .ios-card button {
+      background: var(--neon-cyan); color: #031122; border: none;
+      padding: 10px 26px; border-radius: 999px; font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="starsCanvas"></canvas>
+
+  <!-- شاشة الترحيب -->
+  <div id="welcomeGate">
+    <div class="orbit-wrap">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring ring2"></div>
+      <img class="gate-logo" src="https://i.postimg.cc/G4cgZ6YK/1797489072149.png" alt="شعار مكتب بن منيف" />
+    </div>
+    <h1 class="gate-title">أهلاً بكم في مكتب بن منيف</h1>
+    <p class="gate-sub">للنقل الداخلي والخارجي وتفويض التأشيرات والزيارات العائلية والعمرة<br>عندنا تجد تعامل يسرك وكل خير إن شاء الله • في خدمتكم 24 ساعة</p>
+    <button class="enter-btn" onclick="enterOffice()">الدخول في المكتب 🚀</button>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <div class="wrapper">
+    <header>
+      <div class="brand">
+        <img src="https://i.postimg.cc/G4cgZ6YK/1797489072149.png" alt="شعار مكتب بن منيف" />
+        <div>
+          <h1>مكتب بن منيف</h1>
+          <span>للنقل الداخلي والخارجي</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-24">⏱ خدمات 24 ساعة</span>
+        <button class="install-btn" id="headerInstallBtn" onclick="triggerInstall()">
+          📲 تثبيت التطبيق
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h2>رحلات مريحة وخدمات متكاملة على مدار الساعة</h2>
+      <p>نقدم لكم أرقى خدمات النقل الداخلي والخارجي بأحدث الباصات والسيارات، بالإضافة إلى إنجاز تفويض التأشيرات والزيارات العائلية وبرامج العمرة بكل سرعة وأمانة. <strong>عندنا تجد تعامل يسرك وكل خير إن شاء الله.</strong></p>
+      <div class="hero-btns">
+        <a href="https://wa.me/967735841254" target="_blank" class="btn-primary">تواصل واتساب الآن</a>
+        <a href="#contact" class="btn-outline">العنوان وأرقام التواصل</a>
+      </div>
+    </section>
+
+    <!-- طريق متحرك للباص والسيارة -->
+    <div class="road-stage">
+      <!-- باص VIP -->
+      <svg class="vehicle bus-anim" viewBox="0 0 260 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="18" width="228" height="62" rx="14" fill="#0f2557" stroke="#00e5ff" stroke-width="3"/>
+        <rect x="26" y="28" width="44" height="26" rx="5" fill="#7dd3fc" opacity="0.85"/>
+        <rect x="78" y="28" width="44" height="26" rx="5" fill="#7dd3fc" opacity="0.85"/>
+        <rect x="130" y="28" width="44" height="26" rx="5" fill="#7dd3fc" opacity="0.85"/>
+        <rect x="182" y="28" width="48" height="26" rx="5" fill="#38bdf8" opacity="0.9"/>
+        <rect x="20" y="62" width="216" height="8" rx="4" fill="#f5b921"/>
+        <circle cx="240" cy="64" r="6" fill="#fff1a8"/>
+        <circle cx="62" cy="84" r="14" fill="#0b1120" stroke="#f5b921" stroke-width="4"/>
+        <circle cx="192" cy="84" r="14" fill="#0b1120" stroke="#f5b921" stroke-width="4"/>
+      </svg>
+
+      <!-- سيارة فاخرة -->
+      <svg class="vehicle car-anim" viewBox="0 0 200 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 54 L46 28 H132 L168 54 H188 V68 H14 V54 H22 Z" fill="#b91c1c" stroke="#fff1a8" stroke-width="2.5"/>
+        <path d="M54 32 H126 L152 50 H40 L54 32 Z" fill="#bae6fd" opacity="0.88"/>
+        <circle cx="182" cy="60" r="5" fill="#fff1a8"/>
+        <circle cx="52" cy="68" r="12" fill="#0b1120" stroke="#00e5ff" stroke-width="3.5"/>
+        <circle cx="148" cy="68" r="12" fill="#0b1120" stroke="#00e5ff" stroke-width="3.5"/>
+      </svg>
+
+      <div class="road-floor"></div>
+      <div class="road-line"></div>
+    </div>
+
+    <h2 class="section-title">خدماتنا المتميزة</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="icon">🚌</span>
+        <h3>النقل الداخلي والخارجي</h3>
+        <p>رحلات يومية مريحة وآمنة عبر باصات حديثة وسيارات فاخرة لجميع الوجهات.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🛂</span>
+        <h3>تفويض التأشيرات</h3>
+        <p>سرعة ودقة عالية في إنجاز معاملات تفويض التأشيرات بكل يسر ومصداقية.</p>
+      </div>
+      <div class="card">
+        <span class="icon">👨‍👩‍👧‍👦</span>
+        <h3>الزيارات العائلية</h3>
+        <p>ترتيب وتسهيل إجراءات الزيارات العائلية ومتابعتها خطوة بخطوة حتى الإنجاز.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🕋</span>
+        <h3>رحلات العمرة</h3>
+        <p>برامج عمرة منظمة ومريحة تليق بضيوف الرحمن مع خدمة متواصلة 24 ساعة.</p>
+      </div>
+    </div>
+
+    <section class="contact-box" id="contact">
+      <h2 class="section-title" style="margin-bottom:8px;">تواصل معنا في أي وقت</h2>
+      <p style="color:#cbd5e1;">في خدمتكم 24 ساعة — يسعدنا استقبال اتصالاتكم ورسائلكم عبر الأرقام التالية:</p>
+      <div class="phones">
+        <a href="tel:735841254" class="phone-card">📞 735841254</a>
+        <a href="tel:779052818" class="phone-card">📞 779052818</a>
+      </div>
+      <p class="address-text">
+        <strong>العنوان:</strong><br />
+        حضرموت الوادي - مديرية وادي العين وحورة - دائري حورة بجوار محطة مجمع آل منيف التجاري
+      </p>
+    </section>
+
+    <footer>
+      © 2026 مكتب بن منيف للنقل الداخلي والخارجي — جميع الحقوق محفوظة
+    </footer>
+  </div>
+
+  <!-- قائمة وأيقونة الواتساب العائمة بالتاج الذهبي -->
+  <div class="wa-menu" id="waMenu">
+    <a href="https://wa.me/967735841254" target="_blank">واتساب: 735841254</a>
+    <a href="https://wa.me/967779052818" target="_blank">واتساب: 779052818</a>
+  </div>
+  <div class="wa-crown-float" onclick="toggleWaMenu()" title="تواصل واتساب">
+    <svg class="crown-svg" viewBox="0 0 64 40" fill="none">
+      <path d="M4 34L8 8L22 20L32 4L42 20L56 8L60 34H4Z" fill="#f5b921" stroke="#fff5c2" stroke-width="2"/>
+      <rect x="6" y="34" width="52" height="4" rx="2" fill="#fff1a8"/>
+    </svg>
+    <div class="wa-circle">
+      <svg viewBox="0 0 32 32"><path d="M16 3C8.82 3 3 8.82 3 16c0 2.29.6 4.52 1.74 6.49L3 29l6.71-1.76A12.94 12.94 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm6.97 18.23c-.29.82-1.69 1.56-2.34 1.66-.6.09-1.36.13-2.19-.14-.5-.16-1.15-.37-1.97-.73-3.47-1.5-5.73-5-5.9-5.23-.17-.23-1.41-1.88-1.41-3.59 0-1.71.89-2.55 1.21-2.9.32-.35.7-.44.93-.44.23 0 .47 0 .67.01.22.01.51-.08.8.61.29.7.99 2.42 1.08 2.6.09.18.15.39.03.62-.12.23-.18.38-.35.58-.17.2-.36.45-.52.6-.17.17-.35.36-.15.7.2.35.89 1.47 1.91 2.38 1.31 1.17 2.42 1.53 2.77 1.7.35.17.55.14.76-.09.2-.23.87-1.02 1.1-1.37.23-.35.47-.29.79-.17.32.12 2.04.96 2.39 1.14.35.17.58.26.67.41.09.14.09.83-.2 1.65z"/></svg>
+    </div>
+  </div>
+
+  <!-- أيقونة تثبيت التطبيق العائمة السريعة -->
+  <button class="install-float" id="floatInstallBtn" onclick="triggerInstall()">
+    📲 تثبيت التطبيق
+  </button>
+
+  <!-- نافذة تعليمات التثبيت لأجهزة الآيفون -->
+  <div class="ios-modal" id="iosModal">
+    <div class="ios-card">
+      <h3>📲 تثبيت تطبيق مكتب بن منيف</h3>
+      <p>لتثبيت التطبيق بسرعة على جوالك:<br>1. اضغط على زر <strong>المشاركة (Share)</strong> أسفل المتصفح أو القائمة <strong>(⋮)</strong>.<br>2. اختر <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</p>
+      <button onclick="document.getElementById('iosModal').classList.remove('open')">تم</button>
+    </div>
+  </div>
+
+  <script>
+    // إخفاء شاشة الترحيب
+    function enterOffice() {
+      document.getElementById('welcomeGate').classList.add('hide');
+    }
+
+    // إظهار/إخفاء قائمة الواتساب
+    function toggleWaMenu() {
+      document.getElementById('waMenu').classList.toggle('open');
+    }
+
+    // خلفية النجوم المتحركة
+    const canvas = document.getElementById('starsCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    for (let i = 0; i < 110; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        s: Math.random() * 0.6 + 0.2
+      });
+    }
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(st => {
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fillStyle = st.r > 1.5 ? '#7dd3fc' : '#ffffff';
+        ctx.fill();
+        st.y += st.s;
+        if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; }
+      });
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    // إعداد ملف Manifest ديناميكي لتفعيل تثبيت التطبيق (PWA)
+    const manifestData = {
+      name: "مكتب بن منيف للنقل الداخلي والخارجي",
+      short_name: "بن منيف",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#050b1f",
+      theme_color: "#050b1f",
+      icons: [
+        { src: "https://i.postimg.cc/G4cgZ6YK/1797489072149.png", sizes: "192x192", type: "image/png" },
+        { src: "https://i.postimg.cc/G4cgZ6YK/1797489072149.png", sizes: "512x512", type: "image/png" }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    // منطق زر تثبيت التطبيق
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    async function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredPrompt = null;
+        }
+      } else {
+        document.getElementById('iosModal').classList.add('open');
+      }
+    }
+  </script>
+</body>
+</html>
+      
